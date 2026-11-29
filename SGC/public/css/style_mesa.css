@@ -1,0 +1,845 @@
+:root {
+  --bg-sidebar: #121a2b;
+  --bg-sidebar-hover: #1e293b;
+  --bg-main: #f8f6f0;
+  --bg-card: #ffffff;
+  --border-color: #e2e8f0;
+  --text-primary: #1e293b;
+  --text-muted: #64748b;
+  --text-light: #f8fafc;
+  --accent-orange: #d97706;
+  --accent-orange-hover: #b45309;
+  --accent-green: #10b981;
+  --accent-green-hover: #059669;
+  --bg-success-badge: #ecfdf5;
+  --text-success-badge: #065f46;
+  --radius-card: 16px;
+  --radius-btn: 10px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* ==========================================
+   ESTILOS GENERALES Y BASE
+   ========================================== */
+.tarjeta-mesa {
+  background-color: var(--bg-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--border-color);
+}
+
+.contenedor-consumo {
+  text-align: left;
+  margin: 10px 0;
+}
+
+.contenedor-consumo strong {
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.lista-consumo {
+  padding-left: 18px;
+  margin: 5px 0 0 0;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
+.btn-pagar {
+  color: #16a34a !important;
+  border-left: 1px solid #e2e8f0;
+}
+
+.btn-pagar:hover {
+  background-color: #f0fdf4 !important;
+}
+
+.btn-disabled {
+  color: #94a3b8 !important;
+  cursor: not-allowed !important;
+  width: 100%;
+}
+
+/* ==========================================
+   GRILLA DE EDICIÓN EN MODAL
+   ========================================== */
+.modal-ancho-grilla {
+  max-width: 550px !important;
+}
+
+.tabla-grilla-pedidos {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.tabla-grilla-pedidos th,
+.tabla-grilla-pedidos td {
+  border: 1px solid #cbd5e1;
+  padding: 10px;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+}
+
+/* Contenedor que usa Flexbox para poner el menú a la izquierda y el contenido a la derecha */
+.contenedor-sitio {
+  display: flex;
+  min-height: 100vh; /* Ocupa el 100% de la altura de la pantalla */
+}
+
+/* ==========================================
+   ESTILOS DE LA BARRA LATERAL (MENU)
+   ========================================== */
+.barra-lateral {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  flex: 0 0 260px;
+  height: 100vh;
+  box-sizing: border-box;
+  overflow-y: auto;
+  width: 260px; /* Ancho fijo del menú lateral */
+  background-color: var(--bg-sidebar);
+  color: var(--text-light);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 12px rgba(18, 26, 43, 0.12);
+}
+
+.logo-sistema {
+  padding: 16px 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--bg-sidebar-hover);
+}
+
+.logo-sistema img {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.menu-navegacion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 0;
+  flex-shrink: 0;
+}
+
+.tabla-grilla-pedidos th {
+  background-color: #f1f5f9;
+  color: var(--text-primary);
+}
+
+.input-cantidad-grilla {
+  width: 100%;
+  padding: 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.btn-eliminar-item {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+/* Estilo para cada botón/enlace del menú */
+.opcion-menu {
+  color: #94a3b8;
+  padding: 12px 20px;
+  text-decoration: none; /* Quita el subrayado */
+  display: block;
+  border-left: 4px solid transparent;
+  border-radius: 0 var(--radius-btn) var(--radius-btn) 0;
+  transition: all 0.2s ease;
+}
+
+/* Cuando pasas el mouse por encima o la opción está activa */
+.opcion-menu:hover, .opcion-menu.activa {
+  background-color: var(--bg-sidebar-hover);
+  color: var(--text-light);
+  border-left-color: var(--accent-orange);
+}
+
+/* ==========================================
+   CONTENIDO PRINCIPAL Y PANELES
+   ========================================== */
+
+/* Layout para el contenido al costado del menú */
+.contenido-principal {
+  flex: 1;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.encabezado-seccion {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 15px;
+}
+
+.contenedor-botones-header {
+  display: flex;
+  gap: 20px;
+  margin-left: auto;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.encabezado-seccion h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: var(--text-primary);
+}
+
+/* Botón Nuevo Producto / Agregar */
+.btn-agregar {
+  background-color: var(--accent-orange);
+  color: #ffffff;
+  border: none;
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-agregar:hover {
+  background-color: var(--accent-orange-hover);
+  color: #ffffff;
+}
+
+.btn-agregar:active,
+.btn-filtro:active,
+.btn-accion:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================
+   BOTONES DE FILTRADO POR CATEGORÍA
+   ========================================== */
+.contenedor-filtros {
+  display: flex;
+  gap: 12px;
+  margin-top: -10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-filtro {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: 10px 22px;
+  border-radius: var(--radius-btn);
+  font-weight: bold;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-filtro:hover {
+  background-color: #fff7ed;
+  color: var(--accent-orange-hover);
+  border-color: var(--accent-orange);
+}
+
+.btn-filtro.activo {
+  background-color: var(--accent-orange);
+  color: #ffffff;
+  border: 1px solid var(--accent-orange);
+  box-shadow: 0 4px 10px rgba(217, 119, 6, 0.2);
+}
+
+/* ==========================================
+   GRILLA Y TARJETAS DE PRODUCTO
+   ========================================== */
+
+.grilla-productos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 25px;
+}
+
+.tarjeta-producto {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.foto-producto {
+  width: 100%;
+  height: 180px;
+  background-color: #0f172a;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #64748b;
+  font-size: 3rem;
+  overflow: hidden;
+}
+
+.foto-producto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.info-producto {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.info-producto h4 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--text-primary);
+}
+
+.categoria-etiqueta {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 2px 0;
+}
+
+.info-producto p.precio-producto,
+.info-producto p strong {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--accent-orange-hover);
+  font-weight: bold;
+}
+
+.acciones-tarjeta {
+  display: flex;
+  border-top: 1px solid #e2e8f0;
+  margin-top: auto;
+}
+
+.acciones-pedido {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.acciones-pedido .btn-accion {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-btn);
+  padding: 9px 12px;
+}
+
+.acciones-pedido .btn-accion:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.acciones-pedido .btn-pedido-cobrar,
+.acciones-pedido .btn-pedido-cobrar:hover,
+.acciones-pedido .btn-pedido-cobrar:focus,
+.acciones-pedido .btn-pedido-cobrar:active {
+  flex: 1;
+  background-color: var(--accent-green);
+  color: #ffffff;
+  border-color: var(--accent-green);
+  box-shadow: none;
+  filter: none;
+  transition: none;
+  transform: none;
+}
+
+.total-cobro {
+  margin: 0 0 18px;
+  font-size: 1.1rem;
+}
+
+.btn-accion {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.btn-modificar {
+  color: var(--accent-orange-hover);
+}
+
+.btn-modificar:hover {
+  background-color: #fff7ed;
+}
+
+.btn-eliminar {
+  color: #ef4444;
+  border-left: 1px solid #e2e8f0;
+}
+
+.btn-eliminar:hover {
+  background-color: #fef2f2;
+}
+
+/* ==========================================
+   ESTILOS DEL SUBPANEL MODAL (FORMULARIO)
+   ========================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  padding: 20px;
+  background-color: rgba(15, 23, 42, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.modal-content {
+  background-color: var(--bg-card);
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  width: 100%;
+  max-width: 1050px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 40px rgba(18, 26, 43, 0.18);
+  box-sizing: border-box;
+}
+
+.modal-content h3 {
+  margin-top: 0;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+
+.modal-error-pedido {
+  max-width: 440px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.modal-error-pedido p {
+  margin: 0 0 20px;
+  color: var(--text-muted);
+}
+
+.modal-secciones {
+  max-width: 760px;
+}
+
+.separador-secciones {
+  border-top: 1px solid var(--border-color);
+  margin: 24px 0 18px;
+}
+
+.titulo-lista-secciones {
+  margin: 0 0 12px;
+  color: var(--text-primary);
+}
+
+.grilla-secciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.tarjeta-seccion {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.nombre-seccion {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+  color: var(--text-primary);
+}
+
+.acciones-seccion {
+  display: flex;
+  gap: 8px;
+}
+
+.acciones-seccion form {
+  display: flex;
+  flex: 1;
+}
+
+.acciones-seccion .btn-accion {
+  padding: 8px 6px;
+  font-size: 0.85rem;
+}
+
+.acciones-seccion .btn-modificar {
+  color: #ffffff;
+  background-color: var(--accent-orange);
+  border: 1px solid var(--accent-orange);
+}
+
+.acciones-seccion .btn-modificar:hover {
+  color: #ffffff;
+  background-color: var(--accent-orange-hover);
+  border-color: var(--accent-orange-hover);
+}
+
+.acciones-seccion .btn-eliminar {
+  color: #ffffff;
+  background-color: #dc2626;
+  border: 1px solid #dc2626;
+}
+
+.acciones-seccion .btn-eliminar:hover {
+  color: #ffffff;
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.cargando-secciones,
+.sin-secciones {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 16px 0;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Fila para los dos primeros combo box (Área y Mesa) - AHORA MÁS COMPACTOS Y AL LADO */
+.fila-horizontal.contenedor-mesas-area {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+  width: 100%;
+}
+
+.fila-horizontal.contenedor-mesas-area .grupo-campo {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+/* Reducir tamaño y altura de los selects de Área y Mesa */
+.fila-horizontal.contenedor-mesas-area select {
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  height: 36px;
+}
+
+/* Fila para los ítems de productos (Categoría, Producto, Cantidad, Descripción, Quitar) */
+.fila-item-producto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+
+.campos-item-producto {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(150px, 1.2fr) 100px minmax(150px, 1.2fr);
+  gap: 10px;
+}
+
+.fila-item-producto .grupo-campo {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.acciones-item-producto {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  justify-content: flex-start;
+  padding-bottom: 1px;
+}
+
+.acciones-item-producto[hidden] {
+  display: none;
+}
+
+.acciones-item-producto button {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  margin: 0;
+  padding: 0;
+}
+
+.acciones-item-producto .btn-agregar-item {
+  border-style: solid;
+  font-size: 1.25rem;
+}
+
+.acciones-item-producto button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.grupo-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.grupo-campo label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.grupo-campo input,
+.grupo-campo select,
+.select-categoria {
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background-color: #ffffff;
+  color: #334155;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.grupo-campo input:focus,
+.grupo-campo select:focus,
+.select-categoria:focus {
+  border-color: var(--accent-orange);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
+}
+
+/* Botón de quitar fila (X / Basura) */
+.btn-quitar-item {
+  background-color: #fef2f2;
+  color: #ef4444;
+  border: 1px solid #fca5a5;
+  padding: 9px 0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1rem;
+  width: 100%;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.btn-quitar-item:hover {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+/* Botón para agregar una nueva fila debajo */
+.btn-agregar-item {
+  background-color: transparent;
+  color: #0ea5e9;
+  border: 1px dashed #38bdf8;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-top: 5px;
+  margin-bottom: 20px;
+  transition: all 0.2s ease;
+}
+
+.btn-agregar-item:hover {
+  background-color: #f0f9ff;
+  border-style: solid;
+}
+
+/* Acciones principales del Modal */
+.modal-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.btn-cancelar {
+  background-color: #e2e8f0;
+  color: #475569;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.btn-cancelar:hover {
+  background-color: #cbd5e1;
+}
+
+.btn-guardar {
+  background-color: var(--accent-green);
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.btn-guardar:hover {
+  background-color: var(--accent-green-hover);
+}
+
+/* ==========================================
+   MENSAJES DE ESTADO Y VALIDACIONES
+   ========================================== */
+.mensaje-exito {
+  background-color: var(--bg-success-badge);
+  color: var(--text-success-badge);
+  padding: 12px;
+  border-radius: var(--radius-btn);
+  border: 1px solid #a7f3d0;
+  font-size: 0.95rem;
+}
+
+.aviso-caja-cerrada {
+  padding: 12px;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-btn);
+  color: #991b1b;
+  background: #fef2f2;
+  font-size: 0.92rem;
+}
+
+.aviso-caja-cerrada[hidden] {
+  display: none;
+}
+
+.btn-tomar-pedido:disabled,
+.btn-pedido-cobrar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.error-texto {
+  color: #ef4444;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.sin-productos {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #64748b;
+  padding: 40px;
+  font-size: 1rem;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .campos-item-producto {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .contenido-principal {
+    padding: 18px;
+  }
+
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal-content {
+    padding: 18px;
+  }
+
+  .fila-horizontal.contenedor-mesas-area {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .fila-item-producto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .campos-item-producto {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .acciones-item-producto {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+/* Botón Cerrar sesión */
+.barra-lateral {
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-navegacion {
+    flex-shrink: 0;
+}
+
+.cerrar-sesion-contenedor {
+    margin-top: auto;
+    padding: 16px 10px;
+    border-top: 1px solid #334155;
+}
+
+.cerrar-sesion {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 20px;
+    color: #f8fafc;
+    text-decoration: none;
+    font-size: 15px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.cerrar-sesion:hover {
+    background-color: #1e293b;
+    color: #ffffff;
+}
