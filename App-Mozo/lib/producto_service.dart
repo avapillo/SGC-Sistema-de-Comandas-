@@ -6,12 +6,16 @@ class ProductoService {
   // URL DE LARAVEL
   // =====================================================
 
+  // Base común para los endpoints del catálogo de productos.
   static const String baseUrl = 'http://69.6.207.221';
 
   // =====================================================
   // OBTENER PRODUCTOS
   // =====================================================
 
+  // Descarga el catálogo completo desde Laravel y devuelve la lista de data.
+  // Las pantallas de categorías filtran esta lista para mostrar sus productos.
+  // Lanza una excepción si falla la solicitud o la API no confirma el éxito.
   static Future<List<Map<String, dynamic>>> obtenerProductos() async {
     final response = await http.get(
       Uri.parse('$baseUrl/api/v1/productos'),

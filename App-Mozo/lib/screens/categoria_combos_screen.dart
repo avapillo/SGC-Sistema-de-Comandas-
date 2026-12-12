@@ -163,7 +163,7 @@ class _CategoriaCombosScreenState extends State<CategoriaCombosScreen> {
             .toLowerCase()
             .trim();
       } else {
-        categoria = categoriaData
+        categoria = categoriaDatascreens
             .toString()
             .toLowerCase()
             .trim();

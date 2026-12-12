@@ -3,9 +3,11 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 
 class MesaService {
+  // Dirección base del backend Laravel al que se envían las solicitudes.
   static const String baseUrl = 'http://69.6.207.221';
 
-  // Obtener todas las mesas y sus importes pendientes.
+  // Descarga las mesas y sus importes pendientes; devuelve los registros de data.
+  // Falla si hay error HTTP o si la API indica que la operación no fue exitosa.
   static Future<List<Map<String, dynamic>>> obtenerMesas() async {
     final response = await http
         .get(Uri.parse('$baseUrl/api/mesas'))
@@ -29,7 +31,7 @@ class MesaService {
     return datos.map((mesa) => Map<String, dynamic>.from(mesa as Map)).toList();
   }
 
-  // Obtener todos los pedidos pendientes de una mesa por su ID real.
+  // Descarga los pedidos pendientes de una mesa usando su ID real del servidor.
   static Future<List<Map<String, dynamic>>> obtenerPedidosPendientes(
     int idMesa,
   ) async {
@@ -57,7 +59,8 @@ class MesaService {
         .toList();
   }
 
-  // Marcar un pedido específico como SERVIDO.
+  // Cambia el estado de un pedido a servido (fk_id_estado = 4).
+  // Verifica tanto el código HTTP como la confirmación del backend.
   static Future<void> marcarPedidoComoServido(int idPedido) async {
     final response = await http
         .patch(
@@ -84,7 +87,7 @@ class MesaService {
     }
   }
 
-  // Obtener pedidos de cocina y sus estados.
+  // Descarga la lista de pedidos de cocina y convierte cada elemento a un mapa.
   static Future<List<Map<String, dynamic>>> obtenerPedidosCocina() async {
     final response = await http
         .get(Uri.parse('$baseUrl/api/cocina/pedidos'))
@@ -103,7 +106,7 @@ class MesaService {
         .toList();
   }
 
-  // Obtener todas las secciones registradas en Laravel.
+  // Descarga las secciones que la pantalla de mesas puede usar como filtros.
   static Future<List<Map<String, dynamic>>> obtenerSecciones() async {
     final response = await http
         .get(Uri.parse('$baseUrl/api/secciones'))
@@ -127,7 +130,8 @@ class MesaService {
         .toList();
   }
 
-  // Obtener todas las categorías desde Laravel.
+  // Descarga las categorías del backend. La pantalla debe invocar este método
+  // para usarlas; el servicio por sí solo no las muestra ni las crea.
   static Future<List<Map<String, dynamic>>> obtenerCategorias() async {
     final response = await http
         .get(Uri.parse('$baseUrl/api/v1/categorias'))
