@@ -32,10 +32,25 @@ class HistorialCajaController extends Controller
             ]);
         }
 
+        $tipoCobroPendienteId = DB::table('tipo_pago')
+            ->where('tipo_pago', 'Cobro Pendiente')
+            ->value('id');
+        $cobrosPendientesHoy = 0;
+
+        if ($caja->abierta && $caja->id_registro_inicio !== null && $tipoCobroPendienteId !== null) {
+            $cobrosPendientesHoy = (float) DB::table('registro_pago')
+                ->where('fk_tipo_pago', $tipoCobroPendienteId)
+                ->whereNull('fk_id_pedido')
+                ->where('id_registro', '>', $caja->id_registro_inicio)
+                ->whereDate('fecha_pago', today())
+                ->sum('monto');
+        }
+
         return response()->json([
             'abierta' => $caja->abierta,
             'monto_actual' => (float) $caja->monto_actual,
             'monto_inicial' => (float) $caja->monto_inicial,
+            'cobros_pendientes_hoy' => $cobrosPendientesHoy,
             'mensaje' => $caja->abierta ? 'Caja abierta.' : 'La caja está cerrada.',
         ]);
     }
@@ -188,13 +203,33 @@ class HistorialCajaController extends Controller
                 return 'pedidos_pendientes';
             }
 
-            $montoTotal = (float) $caja->monto_actual;
+            $montoVentasCentavos = (int) round((float) $caja->monto_actual * 100);
             $montoInicial = (float) $caja->monto_inicial;
+            $montoCobrosPendientesCentavos = 0;
+
+            if ($caja->id_registro_inicio !== null) {
+                $tipoCobroPendienteId = DB::table('tipo_pago')
+                    ->where('tipo_pago', 'Cobro Pendiente')
+                    ->value('id');
+
+                if ($tipoCobroPendienteId !== null) {
+                    $montoCobrosPendientesCentavos = (int) round(
+                        (float) DB::table('registro_pago')
+                            ->where('fk_tipo_pago', $tipoCobroPendienteId)
+                            ->whereNull('fk_id_pedido')
+                            ->where('id_registro', '>', $caja->id_registro_inicio)
+                            ->sum('monto') * 100
+                    );
+                }
+            }
+
+            $montoTotalCentavos = $montoVentasCentavos + $montoCobrosPendientesCentavos;
+            $montoTotal = $montoTotalCentavos / 100;
             $montoGastos = array_sum(array_map(
                 static fn (array $gasto): int => (int) round((float) $gasto['monto'] * 100),
                 $gastos
             ));
-            $montoCierreCentavos = (int) round($montoTotal * 100)
+            $montoCierreCentavos = $montoTotalCentavos
                 + (int) round($montoInicial * 100)
                 - $montoGastos;
             $montoCierre = $montoCierreCentavos / 100;

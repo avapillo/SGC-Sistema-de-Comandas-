@@ -2,31 +2,59 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CajaEstado;
 use App\Models\Cliente;
 use App\Models\Pendiente;
+use App\Support\ResolverClientePendiente;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use LogicException;
 
 class PendientesController extends Controller
 {
     // Mostrar la pantalla de pendientes
     public function index()
     {
-        $pendientes = Pendiente::with('cliente')
+        $pendientes = Pendiente::with(['cliente', 'mesa'])
             ->orderByDesc('fecha_registro')
             ->orderByDesc('id')
             ->get();
 
-        return view('interfaz_pendientes', compact('pendientes'));
+        return view('interfaz_pendientes', [
+            'pendientes' => $pendientes,
+            'cobrosPendientes' => collect(),
+            'vista' => 'registros',
+        ]);
+    }
+
+    public function historialCobros()
+    {
+        $cobrosPendientes = DB::table('registro_pago as pago')
+            ->join('tipo_pago as tipo', 'tipo.id', '=', 'pago.fk_tipo_pago')
+            ->where('tipo.tipo_pago', 'Cobro Pendiente')
+            ->orderByDesc('pago.fecha_pago')
+            ->orderByDesc('pago.id_registro')
+            ->get([
+                'pago.id_registro',
+                'pago.fecha_pago',
+                'pago.monto',
+                'pago.cliente_nombre',
+            ]);
+
+        return view('interfaz_pendientes', [
+            'pendientes' => collect(),
+            'cobrosPendientes' => $cobrosPendientes,
+            'vista' => 'cobros',
+        ]);
     }
 
     // Registrar un pendiente
-    public function store(Request $request)
+    public function store(Request $request, ResolverClientePendiente $resolverCliente)
     {
         $nombre = trim((string) $request->input('nombre', ''));
         $request->merge(['nombre' => $nombre]);
-
+        // Validación de los datos ingresados
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:150', 'regex:/^\p{L}[\p{L}\p{M}]*(?: \p{L}[\p{L}\p{M}]*)*$/u'],
             'monto' => ['required', 'numeric', 'min:0.01', 'max:99999999.99'],
@@ -36,47 +64,13 @@ class PendientesController extends Controller
             'nombre.regex' => 'El nombre solo puede contener letras y espacios.',
             'dni_ultimos_4.regex' => 'Ingresá exactamente 4 dígitos numéricos.',
         ]);
-
-        DB::transaction(function () use ($datos, $nombre): void {
-            if (! empty($datos['cliente_id'])) {
-                $cliente = Cliente::findOrFail($datos['cliente_id']);
-
-                if ($cliente->nombre !== $nombre) {
-                    throw ValidationException::withMessages([
-                        'nombre' => 'El cliente seleccionado no coincide con el nombre ingresado. Volvé a buscarlo.',
-                    ]);
-                }
-            } else {
-                $coincidencias = Cliente::where('nombre', $nombre)
-                    ->get()
-                    ->filter(fn (Cliente $cliente) => $cliente->nombre === $nombre);
-
-                if ($coincidencias->isEmpty()) {
-                    $cliente = Cliente::create([
-                        'nombre' => $nombre,
-                        'dni_ultimos_4' => null,
-                    ]);
-                } else {
-                    $dni = $datos['dni_ultimos_4'] ?? null;
-
-                    if ($dni === null) {
-                        throw ValidationException::withMessages([
-                            'nombre' => 'Ya hay clientes con ese nombre. Buscalos y elegí uno, o indicá los últimos 4 dígitos para crear un homónimo.',
-                        ]);
-                    }
-
-                    if ($coincidencias->contains('dni_ultimos_4', $dni)) {
-                        throw ValidationException::withMessages([
-                            'dni_ultimos_4' => 'Ya existe un cliente con ese nombre y esos últimos 4 dígitos. Buscalo y elegilo.',
-                        ]);
-                    }
-
-                    $cliente = Cliente::create([
-                        'nombre' => $nombre,
-                        'dni_ultimos_4' => $dni,
-                    ]);
-                }
-            }
+         // Validación adicional para el DNI si se proporciona
+        DB::transaction(function () use ($datos, $nombre, $resolverCliente): void {
+            $cliente = $resolverCliente->resolver(
+                isset($datos['cliente_id']) ? (int) $datos['cliente_id'] : null,
+                $nombre,
+                $datos['dni_ultimos_4'] ?? null
+            );
 
             Pendiente::create([
                 'nombre' => $cliente->nombre,
@@ -118,6 +112,72 @@ class PendientesController extends Controller
 
         return redirect()->route('pendientes.index')
             ->with('status', 'Registro modificado correctamente.');
+    }
+
+    public function cobrar(Request $request, int $id)
+    {
+        $datos = $request->validate([
+            'monto' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:99999999.99'],
+        ]);
+
+        $saldoRestanteCentavos = DB::transaction(function () use ($datos, $id): int {
+            $caja = CajaEstado::query()->lockForUpdate()->first();
+
+            if (!$caja || !$caja->abierta) {
+                throw ValidationException::withMessages([
+                    'monto' => 'Debe abrir la caja antes de cobrar un pendiente.',
+                ]);
+            }
+
+            $pendiente = Pendiente::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+            $montoCentavos = (int) round((float) $datos['monto'] * 100);
+            $saldoCentavos = (int) round((float) $pendiente->monto * 100);
+
+            if ($montoCentavos > $saldoCentavos) {
+                throw ValidationException::withMessages([
+                    'monto' => 'El cobro no puede superar el saldo pendiente.',
+                ]);
+            }
+
+            $tipoPagoId = DB::table('tipo_pago')
+                ->where('tipo_pago', 'Cobro Pendiente')
+                ->value('id');
+
+            if ($tipoPagoId === null) {
+                throw new LogicException('No está configurado el tipo de pago Cobro Pendiente.');
+            }
+
+            if ($caja->id_registro_inicio === null) {
+                $caja->update([
+                    'id_registro_inicio' => DB::table('registro_pago')->max('id_registro') ?? 0,
+                ]);
+            }
+
+            DB::table('registro_pago')->insert([
+                'monto' => number_format($montoCentavos / 100, 2, '.', ''),
+                'fk_tipo_pago' => $tipoPagoId,
+                'fecha_pago' => now()->toDateString(),
+                'cliente_nombre' => $pendiente->cliente()->value('nombre'),
+            ]);
+
+            $saldoRestanteCentavos = $saldoCentavos - $montoCentavos;
+
+            if ($saldoRestanteCentavos === 0) {
+                $pendiente->delete();
+            } else {
+                $pendiente->update([
+                    'monto' => number_format($saldoRestanteCentavos / 100, 2, '.', ''),
+                ]);
+            }
+
+            return $saldoRestanteCentavos;
+        });
+
+        $status = $saldoRestanteCentavos === 0
+            ? 'Pendiente cobrado por completo.'
+            : 'Cobro registrado. Saldo restante: $'.number_format($saldoRestanteCentavos / 100, 2, ',', '.');
+
+        return redirect()->route('pendientes.index')->with('status', $status);
     }
 
     // Eliminar un pendiente

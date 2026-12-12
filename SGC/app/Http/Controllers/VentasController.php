@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Categoria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class VentasController extends Controller
 {
@@ -13,6 +12,10 @@ class VentasController extends Controller
     {
         $tiposPago = DB::table('tipo_pago')
             ->select('id', 'tipo_pago')
+            ->where(function ($query) {
+                $query->whereNull('tipo_pago')
+                    ->orWhere('tipo_pago', '!=', 'Cobro Pendiente');
+            })
             ->orderBy('tipo_pago')
             ->get();
 
@@ -46,6 +49,10 @@ class VentasController extends Controller
 
         $ventas = DB::table('registro_pago as pago')
             ->leftJoin('tipo_pago as tipo', 'tipo.id', '=', 'pago.fk_tipo_pago')
+            ->where(function ($query) {
+                $query->whereNull('tipo.tipo_pago')
+                    ->orWhere('tipo.tipo_pago', '!=', 'Cobro Pendiente');
+            })
             ->select([
                 'pago.id_registro',
                 'pago.fecha_pago',
@@ -80,7 +87,12 @@ class VentasController extends Controller
             ->leftJoin('pedidos as pedido', 'pedido.id_pedido', '=', 'pago.fk_id_pedido')
             ->leftJoin('mesas as mesa', 'mesa.id_mesa', '=', 'pedido.fk_id_mesa')
             ->leftJoin('seccion as seccion', 'seccion.id_seccion', '=', 'mesa.fk_id_seccion')
+            ->leftJoin('tipo_pago as tipo', 'tipo.id', '=', 'pago.fk_tipo_pago')
             ->where('pago.id_registro', $id)
+            ->where(function ($query) {
+                $query->whereNull('tipo.tipo_pago')
+                    ->orWhere('tipo.tipo_pago', '!=', 'Cobro Pendiente');
+            })
             ->first([
                 'pago.fk_id_pedido',
                 'pedido.es_para_llevar',
@@ -104,23 +116,10 @@ class VentasController extends Controller
                     'producto.nombre as producto_nombre',
                 ]);
 
-            $tieneCombos = Schema::hasColumn('detalle_pedido', 'fk_id_combo');
-
-            if ($tieneCombos) {
-                $detalles->addSelect('detalle.fk_id_combo');
-            }
-
-            if ($tieneCombos && Schema::hasTable('combos')) {
-                $detalles->leftJoin('combos as combo', 'combo.id', '=', 'detalle.fk_id_combo')
-                    ->addSelect('combo.combo as combo_nombre');
-            }
-
             $productos = $detalles->get()->map(function ($detalle) {
-                $comboId = $detalle->fk_id_combo ?? null;
                 $nombre = $detalle->producto_nombre
-                    ?? ($detalle->combo_nombre ?? null)
                     ?? $detalle->descripcion
-                    ?? ($comboId !== null ? 'Combo '.$comboId : 'Producto');
+                    ?? 'Producto';
 
                 $cantidad = (int) ($detalle->cantidad ?? 0);
                 $precio = $detalle->precio_unitario;

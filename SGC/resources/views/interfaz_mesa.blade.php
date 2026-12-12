@@ -66,6 +66,11 @@
             {{ $errors->first('fk_id_mesa') ?: $errors->first('id_pedido') }}
           </div>
         @endif
+        @if ($errors->has('nombre') || $errors->has('dni_ultimos_4'))
+          <div class="aviso-caja-cerrada" role="alert">
+            {{ $errors->first('nombre') ?: $errors->first('dni_ultimos_4') }}
+          </div>
+        @endif
         <div
           id="avisoCajaPedidos"
           class="aviso-caja-cerrada"
@@ -76,7 +81,6 @@
         <div class="contenedor-botones-header">
           <button id="btnAbrirModalMesa" class="btn-agregar">➕ Nueva Mesa</button>
           <button id="btnAbrirModalSecciones" class="btn-agregar">➕ Nueva Sección</button>
-          <!-- <button id="btnAbrirModalCombos" class="btn-agregar">➕ Agregar Combo</button> -->
         </div>
 
       </header>
@@ -105,7 +109,8 @@
       // Tomamos el último pedido activo registrado en la mesa
       $ultimoPedido = $mesa->pedidos->last();
       $itemsEditables = $ultimoPedido?->detalles
-        ->filter(fn ($detalle) => $detalle->fk_id_producto)
+      // Falla si el detalle no tiene producto asociado, por lo que filtramos primero.
+        ->filter(fn ($detalle) => $detalle->fk_id_producto && $detalle->producto)
         ->map(fn ($detalle) => [
           'fk_id_categoria' => $detalle->producto->fk_id_categoria,
           'fk_id_producto' => $detalle->fk_id_producto,
@@ -113,7 +118,6 @@
           'descripcion' => $detalle->descripcion,
         ])
         ->values() ?? collect();
-      $pedidoTieneCombos = $ultimoPedido?->detalles->contains(fn ($detalle) => $detalle->fk_id_combo) ?? false;
     @endphp
 
     <div class="tarjeta-producto" id="mesa-{{ $mesa->id_mesa }}">
@@ -270,7 +274,7 @@ foreach ($pedidoMesa->detalles as $detalleBebida) {
                     @foreach ($pedidoMesa->detalles as $detalle)
 
                         @php
-                            $nombreItem = $detalle->producto->nombre ?? $detalle->combo->nombre ?? 'Ítem';
+                            $nombreItem = $detalle->producto->nombre ?? $detalle->descripcion ?? 'Ítem';
 
 // Se utiliza el mismo subtotal histórico que utiliza el controlador al cobrar.
 $subtotalItem = (float) ($detalle->subtotal ?? 0);
@@ -328,8 +332,7 @@ $totalConsumoMesa += $subtotalItem;
                 data-seccion-id="{{ $mesa->fk_id_seccion }}"
                 data-mesa-id="{{ $mesa->id_mesa }}"
                 data-para-llevar="{{ (int) $ultimoPedido->es_para_llevar }}"
-                @disabled($pedidoTieneCombos)
-                title="{{ $pedidoTieneCombos ? 'No se pueden modificar pedidos que contienen combos desde este formulario.' : 'Modificar pedido' }}">
+                title="Modificar pedido">
                 Modificar
             </button>
 
@@ -528,11 +531,31 @@ $totalConsumoMesa += $subtotalItem;
         <div class="grupo-campo">
           <label for="fk_tipo_pago">Medio de pago:</label>
           <select id="fk_tipo_pago" name="fk_tipo_pago" class="select-categoria" required>
-            <option value="">Seleccionar medio de pago</option>
+            <option value="" selected>Seleccionar medio de pago</option>
             @foreach ($tiposPago as $tipoPago)
-              <option value="{{ $tipoPago->id }}">{{ $tipoPago->tipo_pago }}</option>
+              <option value="{{ $tipoPago->id }}">{{ $tipoPago->tipo_pago === 'Cobro Pendiente' ? 'Pendiente' : $tipoPago->tipo_pago }}</option>
             @endforeach
           </select>
+        </div>
+        <div id="datosClientePendiente" class="grupo-campo" hidden>
+          <label for="pagoNombreCliente">Nombre del cliente:</label>
+          <input
+            id="pagoNombreCliente"
+            type="text"
+            name="nombre"
+            maxlength="150"
+            pattern="\p{L}[\p{L}\p{M}]*(?: \p{L}[\p{L}\p{M}]*)*"
+            title="El nombre solo puede contener letras y espacios."
+            autocomplete="name">
+          <label for="pagoDniCliente">DNI (últimos 4 dígitos, opcional):</label>
+          <input
+            id="pagoDniCliente"
+            type="text"
+            name="dni_ultimos_4"
+            inputmode="numeric"
+            pattern="[0-9]{4}"
+            maxlength="4"
+            autocomplete="off">
         </div>
         <div class="modal-botones">
           <button type="button" id="btnCerrarModalCobro" class="btn-cancelar">Cancelar</button>
@@ -541,6 +564,9 @@ $totalConsumoMesa += $subtotalItem;
       </form>
     </div>
   </div>
+  <script>
+    window.tipoPagoPendienteId = @json($tipoPagoPendienteId);
+  </script>
 
   @if ($errors->first('id_pedido') === 'No se puede cobrar un pedido que aún no está listo.')
     <div id="modalMensajePedidoIncompleto" class="modal-overlay">
@@ -597,57 +623,6 @@ $totalConsumoMesa += $subtotalItem;
         </div>
         <div class="modal-botones">
           <button type="button" id="btnCerrarEditarSeccion" class="btn-cancelar">Cancelar</button>
-          <button type="submit" class="btn-guardar">Guardar Cambios</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="modalCombos" class="modal-overlay {{ old('_combo_form') === 'crear' ? '' : 'hidden' }}">
-    <div class="modal-content modal-secciones">
-      <h3>Gestionar Combos</h3>
-      <form action="{{ route('combo.store') }}" method="POST">
-        @csrf
-        <input type="hidden" name="_combo_form" value="crear">
-        <div class="grupo-campo">
-          <label for="combo_nombre">Nombre del combo:</label>
-          <input type="text" id="combo_nombre" name="combo" maxlength="50" required placeholder="Ej: Hamburguesa completa" value="{{ old('combo') }}">
-          @if (old('_combo_form') === 'crear')
-            @error('combo') <span class="error-texto">{{ $message }}</span> @enderror
-            @error('_combo_form') <span class="error-texto">{{ $message }}</span> @enderror
-          @endif
-        </div>
-        <div class="modal-botones">
-          <button type="button" id="btnCerrarModalCombos" class="btn-cancelar">Cancelar</button>
-          <button type="submit" class="btn-guardar">Guardar Combo</button>
-        </div>
-      </form>
-
-      <div class="separador-secciones"></div>
-      <h4 class="titulo-lista-secciones">Combos registrados</h4>
-      <div id="listaCombos" class="grilla-secciones" data-url="{{ route('combo.index') }}">
-        <p class="cargando-secciones">Cargando combos...</p>
-      </div>
-    </div>
-  </div>
-
-  <div id="modalEditarCombo" class="modal-overlay {{ old('_combo_form') === 'modificar' ? '' : 'hidden' }}">
-    <div class="modal-content">
-      <h3>Modificar Combo</h3>
-      <form action="{{ route('combo.update') }}" method="POST">
-        @csrf
-        <input type="hidden" name="_combo_form" value="modificar">
-        <input type="hidden" id="edit_combo_id" name="id_combo" value="{{ old('id_combo') }}">
-        <div class="grupo-campo">
-          <label for="edit_combo_nombre">Nombre del combo:</label>
-          <input type="text" id="edit_combo_nombre" name="combo" maxlength="50" required value="{{ old('_combo_form') === 'modificar' ? old('combo') : '' }}">
-          @if (old('_combo_form') === 'modificar')
-            @error('combo') <span class="error-texto">{{ $message }}</span> @enderror
-            @error('id_combo') <span class="error-texto">{{ $message }}</span> @enderror
-          @endif
-        </div>
-        <div class="modal-botones">
-          <button type="button" id="btnCerrarEditarCombo" class="btn-cancelar">Cancelar</button>
           <button type="submit" class="btn-guardar">Guardar Cambios</button>
         </div>
       </form>

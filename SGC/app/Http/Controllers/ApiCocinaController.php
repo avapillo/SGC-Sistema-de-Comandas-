@@ -20,7 +20,6 @@ class ApiCocinaController extends Controller
             'mesa',
             'estado',
             'detalles.producto.categoria',
-            'detalles.combo',
         ]) 
         ->whereIn('fk_id_estado', [1, 2, 3])
         ->orderBy('hora_pedido', 'desc')
@@ -30,22 +29,22 @@ class ApiCocinaController extends Controller
                 ->filter(function ($detalle) {
                     // Excluir bebidas solamente de la respuesta de cocina.
                     if ($detalle->producto) {
-                        return (int) $detalle->producto->fk_id_categoria !== 4;
+                        return !self::esBebida(
+                            $detalle->producto->categoria?->categoria
+                        );
                     }
 
-                    // Conservar los combos.
                     return true;
                 })
                 ->values()
                 ->map(function ($detalle) {
                     $nombre = $detalle->producto->nombre
-                        ?? $detalle->combo->combo
-                        ?? ('Combo #' . $detalle->fk_id_combo);
+                        ?? $detalle->descripcion
+                        ?? 'Producto';
 
                     return [
                         'id_detalle' => $detalle->id_detalle,
                         'fk_id_producto' => $detalle->fk_id_producto,
-                        'fk_id_combo' => $detalle->fk_id_combo,
                         'nombre' => $nombre,
                         'producto' => $nombre,
                         'imagen' => $detalle->producto->imagen ?? null,
@@ -137,11 +136,19 @@ class ApiCocinaController extends Controller
         }
 
         $detalles = [];
-        $soloBebidas = true;
+        $hayProductosNoBebida = false;
 
         foreach ($datos['items'] as $item) {
             $producto = DB::table('productos')
-                ->where('nombre', trim($item['producto']))
+                ->leftJoin('categoria', function ($join) {
+                    $join->on('productos.fk_id_categoria', '=', 'categoria.id')
+                        ->whereNull('categoria.deleted_at');
+                })
+                ->where('productos.nombre', trim($item['producto']))
+                ->select(
+                    'productos.id',
+                    'categoria.categoria as nombre_categoria'
+                )
                 ->first();
 
                    if (!$producto) {
@@ -151,8 +158,8 @@ class ApiCocinaController extends Controller
                 ], 422);
             }
 
-            if ((int) $producto->fk_id_categoria !== 4) {
-                $soloBebidas = false;
+            if (!self::esBebida($producto->nombre_categoria)) {
+                $hayProductosNoBebida = true;
             }
             
 
@@ -175,7 +182,7 @@ foreach ($detalles as $detalle) {
             $detalles,
             $total,
             $datos,
-            $soloBebidas
+            $hayProductosNoBebida
         ) {
             $idMesa = $datos['id_mesa'];
             $id = DB::table('pedidos')->insertGetId([
@@ -185,7 +192,7 @@ foreach ($detalles as $detalle) {
                 'fk_id_mesa' => $idMesa,
                 'fk_id_tipo_pago' => null,
                 'es_para_llevar' => 0,
-                'fk_id_estado' => $soloBebidas ? 3 : 1,
+                'fk_id_estado' => $hayProductosNoBebida ? 1 : 3,
                 'fk_id_usuario' => $datos['usuario_id'] ?? null,
 'nombre_creador' => $datos['nombre_creador'] ?? null,
 'rol_creador' => $datos['rol_creador'] ?? null,
@@ -195,7 +202,6 @@ foreach ($detalles as $detalle) {
                 DB::table('detalle_pedido')->insert([
                     'fk_id_pedido' => $id,
                     'fk_id_producto' => $detalle['id_producto'],
-                    'fk_id_combo' => null,
                     'cantidad' => $detalle['cantidad'],
                     'subtotal' => $detalle['subtotal'],
                     'descripcion' => $detalle['descripcion'],
@@ -205,10 +211,21 @@ foreach ($detalles as $detalle) {
             return $id;
         });
 
-        return response()->json([
-            'mensaje' => 'Pedido enviado a Cocina correctamente.',
+        $respuesta = [
             'id_pedido' => $idPedido,
             'total' => $total,
-        ], 201);
+        ];
+
+        if ($hayProductosNoBebida) {
+            $respuesta['mensaje'] = 'Pedido enviado a Cocina correctamente.';
+        }
+
+        return response()->json($respuesta, 201);
+    }
+
+    // Verfica la categoria del producto, si es una vevida no muestra el mensaje en la app, si es comida si muestra el mensaje en la app
+    private static function esBebida(?string $nombreCategoria): bool
+    {
+        return mb_strpos(mb_strtolower(trim($nombreCategoria ?? '')), 'bebida') !== false;
     }
 }
