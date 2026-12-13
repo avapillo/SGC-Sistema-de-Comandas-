@@ -10,6 +10,7 @@ class CategoriasScreen extends StatelessWidget {
   final int mesa;
   final int idMesa;
 
+  // Recibe la mesa seleccionada para pasarla a las pantallas siguientes.
   const CategoriasScreen({
     super.key,
     required this.mesa,
@@ -21,6 +22,7 @@ class CategoriasScreen extends StatelessWidget {
 static const Color azulTarjeta = Color(0xFFFFFFFF);
 static const Color azulOscuro = Color(0xFF1E293B);
 
+// Construye la pantalla con accesos fijos a las categorías y al pedido.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -281,6 +283,7 @@ SizedBox(height: espacio),
     );
   }
 
+  // Construye una tarjeta reutilizable para cada opción del menú.
   Widget categoria({
     required IconData icono,
     required String texto,

@@ -10,6 +10,7 @@ class DetalleScreen extends StatefulWidget {
   final int mesa;
   final int idMesa;
 
+  // Recibe el número y el ID del servidor de la mesa que se va a mostrar.
   const DetalleScreen({
     super.key,
     required this.mesa,
@@ -19,10 +20,12 @@ class DetalleScreen extends StatefulWidget {
   // MESAS QUE YA ENVIARON EL PEDIDO
   static final Set<int> mesasConPedidoEnviado = {};
 
+  // Registra localmente que la mesa ya envió un pedido en esta ejecución.
   static void marcarPedidoEnviado(int mesa) {
     mesasConPedidoEnviado.add(mesa);
   }
 
+  // Crea el estado responsable de sincronizar el detalle de la mesa.
   @override
   State<DetalleScreen> createState() => _DetalleScreenState();
 }
@@ -35,6 +38,8 @@ static const Color azulMuyClaro = Color(0xFFFFFFFF);
   final PedidoManager pedidoManager = PedidoManager.instancia;
   List<Map<String, dynamic>> pedidosServidor = [];
 bool cargandoPedidos = true;
+
+// Descarga los pedidos pendientes de la mesa y actualiza su estado de carga.
 Future<void> cargarPedidosServidor() async {
   try {
     final pedidos =
@@ -57,7 +62,7 @@ Future<void> cargarPedidosServidor() async {
   }
 }
 
-  // Marcar como servido un pedido individual.
+  // Solicita marcar un pedido como servido, recarga la lista y muestra el resultado.
   Future<void> marcarComoServido(int idPedido) async {
     try {
       await MesaService.marcarPedidoComoServido(idPedido);
@@ -86,6 +91,7 @@ Future<void> cargarPedidosServidor() async {
     }
   }
 
+  // Registra el listener, vincula el ID real de mesa y carga pedidos del servidor.
   @override
   void initState() {
     super.initState();
@@ -94,12 +100,14 @@ Future<void> cargarPedidosServidor() async {
 cargarPedidosServidor();
   }
 
+  // Quita el listener compartido cuando se destruye la pantalla.
   @override
   void dispose() {
     pedidoManager.removeListener(actualizarPantalla);
     super.dispose();
   }
 
+  // Reconstruye el detalle cuando cambia el pedido local.
   void actualizarPantalla() {
     if (mounted) {
       setState(() {});
@@ -109,6 +117,8 @@ cargarPedidosServidor();
   // =====================================================
   // PANEL DE USUARIO
   // =====================================================
+
+  // Abre el panel lateral del usuario.
   void abrirPanelUsuario(BuildContext context) {
     showGeneralDialog(
       context: context,
@@ -262,6 +272,8 @@ cargarPedidosServidor();
   // =====================================================
   // ¿EL PEDIDO DE ESTA MESA YA FUE ENVIADO?
   // =====================================================
+
+  // Indica si esta mesa fue marcada localmente como enviada.
   bool get pedidoFueEnviado {
     return DetalleScreen.mesasConPedidoEnviado.contains(
       widget.mesa,
@@ -271,6 +283,8 @@ cargarPedidosServidor();
   // =====================================================
   // TODOS LOS PRODUCTOS DE ESTA MESA
   // =====================================================
+
+  // Combina productos enviados del servidor con los productos locales pendientes.
   List<Map<String, dynamic>> get pedidoMesa {
   final productosServidor = <Map<String, dynamic>>[];
 
@@ -307,6 +321,8 @@ cargarPedidosServidor();
   // =====================================================
   // PRODUCTOS PENDIENTES DE ENVIAR A COCINA
   // =====================================================
+
+  // Devuelve solo los productos locales de esta mesa que aún no se enviaron.
   List<Map<String, dynamic>> get pedidoPendienteMesa {
   return pedidoManager.productosPendientesDeMesa(
     widget.mesa,
@@ -314,6 +330,7 @@ cargarPedidosServidor();
   );
 }
 
+  // Indica si quedan productos locales por enviar a cocina.
   bool get tienePendientes {
     return pedidoPendienteMesa.isNotEmpty;
   }
@@ -321,6 +338,8 @@ cargarPedidosServidor();
   // =====================================================
   // ¿HAY PRODUCTOS PARA ESTA MESA?
   // =====================================================
+
+  // Indica si el detalle contiene productos locales o del servidor.
   bool get tieneProductos {
     return pedidoMesa.isNotEmpty;
   }
@@ -329,6 +348,8 @@ cargarPedidosServidor();
   // ABRIR CONFIRMACIÓN DEL PEDIDO
   // ENVÍA SOLAMENTE LOS PRODUCTOS NUEVOS
   // =====================================================
+
+  // Abre la confirmación con una copia de los productos todavía no enviados.
   void confirmarYEnviarPedido() {
     final productosPendientes = pedidoPendienteMesa;
 
@@ -355,6 +376,7 @@ cargarPedidosServidor();
     );
   }
 
+  // Calcula el importe total de los productos de la mesa.
   int get totalMesa {
   return pedidoMesa.fold<int>(
     0,
@@ -363,6 +385,7 @@ cargarPedidosServidor();
   );
 }
 
+  // Calcula la cantidad total de unidades de la mesa.
   int get cantidadMesa {
   return pedidoMesa.fold<int>(
     0,
@@ -370,6 +393,7 @@ cargarPedidosServidor();
         total + ((producto['cantidad'] as num?)?.toInt() ?? 0),
   );
 }
+  // Convierte un importe entero al formato monetario mostrado en pantalla.
   String formatoPrecio(int precio) {
     return '\$${precio.toString().replaceAllMapped(
           RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
@@ -377,6 +401,7 @@ cargarPedidosServidor();
         )},00';
   }
 
+  // Selecciona un icono según la categoría del producto.
   IconData iconoCategoria(String categoria) {
     switch (categoria) {
       case 'Sandwiches':
@@ -392,6 +417,7 @@ cargarPedidosServidor();
     }
   }
 
+  // Construye el detalle de la mesa, sus productos y sus acciones.
   @override
   Widget build(BuildContext context) {
     return Scaffold(

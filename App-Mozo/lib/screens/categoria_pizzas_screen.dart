@@ -12,12 +12,14 @@ class CategoriaPizzasScreen extends StatefulWidget {
   final int mesa;
   final int idMesa;
 
+  // Recibe el número y el ID del servidor de la mesa actual.
   const CategoriaPizzasScreen({
     super.key,
     required this.mesa,
     required this.idMesa,
   });
 
+  // Crea el objeto de estado que carga y muestra los productos.
   @override
   State<CategoriaPizzasScreen> createState() =>
       _CategoriaPizzasScreenState();
@@ -38,6 +40,7 @@ final Color fondo = const Color(0xFFF8F6F0);
   bool cargandoProductos = true;
   String errorProductos = '';
 
+  // Registra el listener del pedido e inicia la carga del catálogo.
   @override
   void initState() {
     super.initState();
@@ -47,12 +50,14 @@ final Color fondo = const Color(0xFFF8F6F0);
     cargarProductos();
   }
 
+  // Reconstruye la pantalla cuando cambia el pedido compartido.
   void _actualizarPedido() {
     if (mounted) {
       setState(() {});
     }
   }
 
+  // Quita el listener para evitar notificaciones después de cerrar la pantalla.
   @override
   void dispose() {
     pedidoManager.removeListener(_actualizarPedido);
@@ -63,6 +68,7 @@ final Color fondo = const Color(0xFFF8F6F0);
   // CARGAR PRODUCTOS DESDE LARAVEL
   // ============================================================
 
+  // Obtiene el catálogo y actualiza los estados de carga o error.
   Future<void> cargarProductos() async {
     try {
       final datos = await ProductoService.obtenerProductos();
@@ -88,6 +94,7 @@ final Color fondo = const Color(0xFFF8F6F0);
   // FORMATO DEL PRECIO
   // ============================================================
 
+  // Convierte el precio recibido en un texto con formato monetario.
   String formatearPrecio(dynamic precio) {
     final numero = double.tryParse(precio.toString())?.round() ?? 0;
 
@@ -102,6 +109,7 @@ final Color fondo = const Color(0xFFF8F6F0);
     return '\$${partes.join('.')},00';
   }
 
+  // Convierte el precio mostrado en un entero para calcular el pedido.
   int convertirPrecio(String precio) {
     final limpio = precio
         .replaceAll('\$', '')
@@ -118,6 +126,7 @@ final Color fondo = const Color(0xFFF8F6F0);
   // ============================================================
 
   
+  // Normaliza la ruta de imagen y construye su URL de acceso.
   String obtenerUrlImagen(dynamic imagen) {
     if (imagen == null || imagen.toString().trim().isEmpty) {
       return '';
@@ -149,6 +158,7 @@ final Color fondo = const Color(0xFFF8F6F0);
   // PRODUCTOS DE PIZZAS
   // ============================================================
 
+  // Filtra las pizzas del catálogo y las distribuye en tarjetas.
   Widget productosPizzas() {
     final pizzas = productos.where((producto) {
       final categoriaData = producto['categoria'];
@@ -241,6 +251,7 @@ final Color fondo = const Color(0xFFF8F6F0);
   // PANEL PARA AGREGAR PRODUCTO
   // ============================================================
 
+  // Abre el panel para elegir cantidad y opciones antes de agregar el producto.
   void abrirPanelAgregarPedido({
     required String nombre,
     required String precio,
@@ -426,6 +437,7 @@ final Color fondo = const Color(0xFFF8F6F0);
   // PANEL USUARIO
   // ============================================================
 
+  // Abre el panel de perfil y las acciones de usuario.
   void abrirPanelUsuario() {
     showModalBottomSheet(
       context: context,
@@ -487,6 +499,7 @@ final Color fondo = const Color(0xFFF8F6F0);
   // BUILD
   // ============================================================
 
+  // Construye la pantalla de pizzas y sus componentes.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -726,6 +739,7 @@ Expanded(
   // BOTÃ“N DE CATEGORÃA
   // ============================================================
 
+  // Construye un botón de navegación entre categorías.
   Widget categoriaBoton(
     String texto,
     VoidCallback onTap, {
@@ -761,6 +775,7 @@ Expanded(
   // TÃTULO DE SECCIÃ“N
   // ============================================================
 
+  // Construye el encabezado visual de una sección.
   Widget tituloSeccion(String titulo) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -779,6 +794,7 @@ Expanded(
   // PRODUCTO
   // ============================================================
 
+  // Construye una tarjeta de producto que abre su panel de opciones.
   Widget producto({
     required String nombre,
     required String precio,

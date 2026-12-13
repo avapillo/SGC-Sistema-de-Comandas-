@@ -8,6 +8,7 @@ import '../usuario_sesion.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
+  // Crea el estado que conserva los campos y el progreso del inicio de sesión.
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
@@ -26,6 +27,7 @@ class _LoginScreenState extends State<LoginScreen> {
 static const Color azul = Color(0xFF64748B);
 static const Color azulClaro = Color(0xFF94A3B8);
 
+// Libera los controladores de texto al cerrar la pantalla.
   @override
   void dispose() {
     emailController.dispose();
@@ -33,6 +35,7 @@ static const Color azulClaro = Color(0xFF94A3B8);
     super.dispose();
   }
 
+  // Valida las credenciales, consulta el backend y abre el menú si son válidas.
   Future<void> iniciarSesion() async {
     if (emailController.text.trim().isEmpty ||
         passwordController.text.isEmpty) {
@@ -108,6 +111,7 @@ static const Color azulClaro = Color(0xFF94A3B8);
     }
   }
 
+  // Construye el formulario de acceso y muestra su estado de carga o error.
   @override
   Widget build(BuildContext context) {
     final anchoPantalla = MediaQuery.of(context).size.width;
@@ -265,6 +269,7 @@ static const Color azulClaro = Color(0xFF94A3B8);
     );
   }
 
+  // Crea un círculo decorativo usado en el diseño del formulario.
   Widget circulo(double tamanio, Color color) {
     return Container(
       width: tamanio,
@@ -276,6 +281,7 @@ static const Color azulClaro = Color(0xFF94A3B8);
     );
   }
 
+  // Construye un campo de texto reutilizable para email o contraseña.
   Widget campo({
     required TextEditingController controller,
     required String hint,

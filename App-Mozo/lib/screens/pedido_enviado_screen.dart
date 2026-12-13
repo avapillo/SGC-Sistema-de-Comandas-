@@ -9,6 +9,7 @@ class PedidoEnviadoScreen extends StatelessWidget {
   final int cantidad;
   final String observacion;
 
+  // Recibe los datos que la pantalla de confirmación muestra al finalizar.
   const PedidoEnviadoScreen({
     super.key,
     required this.mesa,
@@ -26,6 +27,7 @@ static const Color verde = Color(0xFF10B981);
   // PANEL DE USUARIO
   // =====================================================
 
+  // Abre el panel lateral con los datos del usuario y la opción de volver al login.
   void abrirPanelUsuario(BuildContext context) {
     showGeneralDialog(
       context: context,
@@ -189,6 +191,7 @@ static const Color verde = Color(0xFF10B981);
     );
   }
 
+  // Construye la pantalla que confirma visualmente el envío del pedido.
   @override
   Widget build(BuildContext context) {
     return Scaffold(

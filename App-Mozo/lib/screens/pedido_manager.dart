@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 class PedidoManager extends ChangeNotifier {
+  // Constructor privado para mantener una única instancia compartida.
   PedidoManager._();
 
   static final PedidoManager instancia = PedidoManager._();
@@ -9,20 +10,25 @@ class PedidoManager extends ChangeNotifier {
   final List<Map<String, dynamic>> _pedido = [];
   int _siguienteId = 1;
   final Map<int, int> _idMesaPorNumero = {};
+
+  // Relaciona el número visible de mesa con su ID real del servidor.
   void registrarIdMesa(int mesa, int idMesa) {
   _idMesaPorNumero[mesa] = idMesa;
 }
 
+  // Devuelve una vista de solo lectura del pedido completo.
   List<Map<String, dynamic>> get pedido =>
       List.unmodifiable(_pedido);
 
+  // Devuelve los productos locales asociados al número de mesa indicado.
   List<Map<String, dynamic>> pedidoDeMesa(int mesa) {
     return _pedido
         .where((producto) => producto['mesa'] == mesa)
         .toList();
   }
 
-  // Productos que todavía no se enviaron a la cocina.
+  // Busca los productos de una mesa que todavía no se enviaron a cocina.
+  // Si se proporciona idMesa, lo usa para identificar la mesa con precisión.
   List<Map<String, dynamic>> productosPendientesDeMesa(
   int mesa, {
   int? idMesa,
@@ -36,6 +42,7 @@ class PedidoManager extends ChangeNotifier {
   }).toList();
 }
 
+  // Suma las cantidades de todos los productos del pedido.
   int get cantidadProductos {
     int total = 0;
 
@@ -46,6 +53,7 @@ class PedidoManager extends ChangeNotifier {
     return total;
   }
 
+  // Suma los importes de todos los productos del pedido.
   int get total {
     int resultado = 0;
 
@@ -56,6 +64,7 @@ class PedidoManager extends ChangeNotifier {
     return resultado;
   }
 
+  // Agrega un producto al pedido local y notifica a los listeners.
   void agregarProducto({
     required int mesa,
     required String producto,
@@ -80,7 +89,7 @@ class PedidoManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Marca como enviados solamente los productos confirmados.
+  // Marca como enviados únicamente los productos confirmados por el servidor.
   void marcarProductosEnviados(
     List<Map<String, dynamic>> productos,
   ) {
@@ -100,7 +109,7 @@ class PedidoManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ELIMINAR UN PRODUCTO ESPECÍFICO
+  // Elimina del pedido el mismo elemento recibido y notifica el cambio.
   void eliminarProductoItem(Map<String, dynamic> item) {
     final indice = _pedido.indexWhere(
       (producto) => identical(producto, item),
@@ -112,7 +121,7 @@ class PedidoManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ACTUALIZAR UN PRODUCTO ESPECÍFICO
+  // Actualiza los datos y el subtotal de un elemento existente.
   void actualizarProducto({
     required Map<String, dynamic> item,
     required String producto,
@@ -135,7 +144,7 @@ class PedidoManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ESTE MÉTODO SE MANTIENE POR COMPATIBILIDAD
+  // Elimina un producto por índice; se conserva por compatibilidad.
   void eliminarProducto(int index) {
     if (index < 0 || index >= _pedido.length) return;
 
@@ -143,6 +152,7 @@ class PedidoManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Elimina por índice un producto dentro de la lista de una mesa específica.
   void eliminarProductoDeMesa(int mesa, int index) {
     final productosDeMesa = _pedido
         .asMap()
@@ -158,6 +168,7 @@ class PedidoManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Vacía el pedido local y notifica a los listeners.
   void limpiarPedido() {
     _pedido.clear();
     notifyListeners();

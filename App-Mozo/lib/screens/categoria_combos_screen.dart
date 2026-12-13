@@ -13,12 +13,14 @@ class CategoriaCombosScreen extends StatefulWidget {
   final int mesa;
   final int idMesa;
 
+  // Recibe el número y el ID del servidor de la mesa actual.
   const CategoriaCombosScreen({
     super.key,
     required this.mesa,
     required this.idMesa,
   });
 
+  // Crea el objeto de estado que carga y muestra los productos.
   @override
   State<CategoriaCombosScreen> createState() =>
       _CategoriaCombosScreenState();
@@ -42,6 +44,7 @@ class _CategoriaCombosScreenState extends State<CategoriaCombosScreen> {
   bool cargandoProductos = true;
   String errorProductos = '';
 
+  // Registra el listener del pedido e inicia la carga del catálogo.
   @override
   void initState() {
     super.initState();
@@ -51,12 +54,14 @@ class _CategoriaCombosScreenState extends State<CategoriaCombosScreen> {
     cargarProductos();
   }
 
+  // Reconstruye la pantalla cuando cambia el pedido compartido.
   void _actualizarPedido() {
     if (mounted) {
       setState(() {});
     }
   }
 
+  // Quita el listener para evitar notificaciones después de cerrar la pantalla.
   @override
   void dispose() {
     pedidoManager.removeListener(_actualizarPedido);
@@ -67,6 +72,7 @@ class _CategoriaCombosScreenState extends State<CategoriaCombosScreen> {
   // CARGAR PRODUCTOS DESDE LARAVEL
   // ============================================================
 
+  // Obtiene el catálogo y actualiza los estados de carga o error.
   Future<void> cargarProductos() async {
     try {
       final datos = await ProductoService.obtenerProductos();
@@ -92,6 +98,7 @@ class _CategoriaCombosScreenState extends State<CategoriaCombosScreen> {
   // FORMATO DEL PRECIO
   // ============================================================
 
+  // Convierte el precio recibido en un texto con formato monetario.
   String formatearPrecio(dynamic precio) {
     final numero = double.tryParse(precio.toString())?.round() ?? 0;
 
@@ -106,6 +113,7 @@ class _CategoriaCombosScreenState extends State<CategoriaCombosScreen> {
     return '\$${partes.join('.')},00';
   }
 
+  // Convierte el precio mostrado en un entero para calcular el pedido.
   int convertirPrecio(String precio) {
     final limpio = precio
         .replaceAll('\$', '')
@@ -121,6 +129,7 @@ class _CategoriaCombosScreenState extends State<CategoriaCombosScreen> {
   // MISMO MECANISMO QUE EN BEBIDAS
   // ============================================================
 
+  // Normaliza la ruta de imagen y construye su URL de acceso.
   String obtenerUrlImagen(dynamic imagen) {
     if (imagen == null || imagen.toString().trim().isEmpty) {
       return '';
@@ -151,6 +160,7 @@ class _CategoriaCombosScreenState extends State<CategoriaCombosScreen> {
   // PRODUCTOS DE COMBOS
   // ============================================================
 
+  // Filtra los combos del catálogo y los distribuye en tarjetas.
   Widget productosCombos() {
     final combos = productos.where((producto) {
       final categoriaData = producto['categoria'];
@@ -242,6 +252,7 @@ class _CategoriaCombosScreenState extends State<CategoriaCombosScreen> {
   // IGUAL QUE BEBIDAS Y PIZZAS: CANTIDAD Y OBSERVACIÓN
   // ============================================================
 
+  // Abre el panel para elegir cantidad y opciones antes de agregar el producto.
   void abrirPanelAgregarPedido({
     required String nombre,
     required String precio,
@@ -429,6 +440,7 @@ class _CategoriaCombosScreenState extends State<CategoriaCombosScreen> {
   // PANEL USUARIO
   // ============================================================
 
+  // Abre el panel de perfil y las acciones de usuario.
   void abrirPanelUsuario() {
     showModalBottomSheet(
       context: context,
@@ -490,6 +502,7 @@ class _CategoriaCombosScreenState extends State<CategoriaCombosScreen> {
   // BUILD
   // ============================================================
 
+  // Construye la pantalla de combos y sus componentes.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -719,6 +732,7 @@ IconButton(
   // BOTÓN DE CATEGORÍA
   // ============================================================
 
+  // Construye un botón de navegación entre categorías.
   Widget categoriaBoton(
     String texto,
     VoidCallback onTap, {
@@ -754,6 +768,7 @@ IconButton(
   // TÍTULO DE SECCIÓN
   // ============================================================
 
+  // Construye el encabezado visual de una sección.
   Widget tituloSeccion(String titulo) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -772,6 +787,7 @@ IconButton(
   // PRODUCTO CON IMAGEN DE LARAVEL
   // ============================================================
 
+  // Construye una tarjeta de producto que abre su panel de opciones.
   Widget producto({
     required String nombre,
     required String precio,

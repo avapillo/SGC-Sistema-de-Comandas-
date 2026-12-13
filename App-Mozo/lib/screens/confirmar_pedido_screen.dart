@@ -12,6 +12,7 @@ class ConfirmarPedidoScreen extends StatefulWidget {
   final int idMesa;
   final List<Map<String, dynamic>> pedido;
 
+  // Recibe la mesa y los productos pendientes que se van a confirmar.
   const ConfirmarPedidoScreen({
     super.key,
     required this.mesa,
@@ -19,6 +20,7 @@ class ConfirmarPedidoScreen extends StatefulWidget {
     required this.pedido,
   });
 
+  // Crea el estado que permite revisar y enviar el pedido recibido.
   @override
   State<ConfirmarPedidoScreen> createState() =>
       _ConfirmarPedidoScreenState();
@@ -35,12 +37,14 @@ class _ConfirmarPedidoScreenState
   static const Color azulOscuro = Color(0xFF1E293B);
 static const Color azulBoton = Color(0xFFE2E8F0);
 
+// Copia el pedido recibido para editarlo localmente en esta pantalla.
   @override
   void initState() {
     super.initState();
     pedido = List<Map<String, dynamic>>.from(widget.pedido);
   }
 
+  // Suma los precios de los elementos que siguen en la confirmación.
   int calcularTotal() {
     int total = 0;
 
@@ -55,6 +59,7 @@ static const Color azulBoton = Color(0xFFE2E8F0);
   // ELIMINAR PRODUCTO
   // ----------------------------------------------------------
 
+  // Elimina un elemento de la lista local y del gestor compartido.
   void eliminarProducto(int index) {
     if (index < 0 || index >= pedido.length) return;
 
@@ -71,6 +76,7 @@ static const Color azulBoton = Color(0xFFE2E8F0);
   // EDITAR PRODUCTO CON DATOS DE LARAVEL
   // ----------------------------------------------------------
 
+  // Carga precios actuales por categoría y abre el formulario de edición.
   Future<void> editarProducto(
     int index,
     Map<String, dynamic> item,
@@ -100,6 +106,7 @@ static const Color azulBoton = Color(0xFFE2E8F0);
       final productosBD =
           await ProductoService.obtenerProductos();
 
+      // Normaliza acentos y mayúsculas para comparar nombres de categoría.
       String normalizar(String valor) {
         return valor
             .toLowerCase()
@@ -111,6 +118,7 @@ static const Color azulBoton = Color(0xFFE2E8F0);
             .replaceAll('ú', 'u');
       }
 
+      // Obtiene el nombre de categoría si la API devuelve un objeto o un texto.
       String obtenerCategoria(dynamic dato) {
         if (dato is Map) {
           return (
@@ -464,6 +472,7 @@ static const Color azulBoton = Color(0xFFE2E8F0);
   // CONVERTIR PRECIO A ENTERO
   // ----------------------------------------------------------
 
+  // Convierte precios numéricos o formateados a un entero.
   int _aEntero(dynamic valor) {
     if (valor is num) return valor.round();
 
@@ -486,6 +495,7 @@ static const Color azulBoton = Color(0xFFE2E8F0);
   // ENVIAR PEDIDO A LARAVEL
   // ----------------------------------------------------------
 
+  // Envía el pedido al backend y actualiza el estado solo si fue aceptado.
   Future<void> enviarPedido() async {
     if (pedido.isEmpty || enviandoPedido) return;
 
@@ -631,6 +641,7 @@ debugPrint('====================================');
   // BUILD
   // ----------------------------------------------------------
 
+  // Construye el resumen del pedido y los controles de confirmación.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -821,6 +832,7 @@ debugPrint('====================================');
   // TARJETA DEL PRODUCTO
   // ----------------------------------------------------------
 
+  // Construye la fila visual de un producto con acciones de edición y borrado.
   Widget _producto(
     int index,
     Map<String, dynamic> item,

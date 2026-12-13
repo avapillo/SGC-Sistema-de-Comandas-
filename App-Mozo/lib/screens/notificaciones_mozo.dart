@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 class NotificacionesMozo extends ChangeNotifier {
+  // Constructor privado para compartir un único gestor de notificaciones.
   NotificacionesMozo._();
 
   static final NotificacionesMozo instancia =
@@ -8,11 +9,14 @@ class NotificacionesMozo extends ChangeNotifier {
 
   final List<String> _notificaciones = [];
 
+  // Devuelve las notificaciones sin permitir modificar la lista interna.
   List<String> get notificaciones =>
       List.unmodifiable(_notificaciones);
 
+  // Indica si hay al menos una notificación pendiente de mostrar.
   bool get tieneNotificaciones => _notificaciones.isNotEmpty;
 
+  // Inserta avisos al principio de la lista y notifica a los listeners.
   void agregarTodas(List<String> avisos) {
     if (avisos.isEmpty) return;
 
@@ -20,6 +24,7 @@ class NotificacionesMozo extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Elimina el aviso en el índice indicado si está dentro de la lista.
   void eliminar(int index) {
     if (index < 0 || index >= _notificaciones.length) return;
 
@@ -27,13 +32,14 @@ class NotificacionesMozo extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Elimina todos los avisos y notifica a los listeners.
   void limpiar() {
     _notificaciones.clear();
     notifyListeners();
   }
 }
 
-
+// Muestra el diálogo de notificaciones y actualiza su contenido al cambiar.
 Future<void> mostrarNotificacionesMozo(BuildContext context) {
   final servicio = NotificacionesMozo.instancia;
 

@@ -11,6 +11,7 @@ import '../usuario_sesion.dart';
 class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key});
 
+  // Crea el estado que carga y presenta mesas y notificaciones.
   @override
   State<MenuScreen> createState() => _MenuScreenState();
 }
@@ -54,6 +55,7 @@ class _MenuScreenState extends State<MenuScreen> {
   bool consultaInicialRealizada = false;
   bool consultandoPedidos = false;
 
+  // Registra los listeners, carga mesas y programa la revisión de cocina.
   @override
   void initState() {
     super.initState();
@@ -70,6 +72,7 @@ class _MenuScreenState extends State<MenuScreen> {
     revisarPedidosListos();
   }
 
+  // Cancela el temporizador y quita el listener al cerrar el menú.
   @override
   void dispose() {
     temporizadorNotificaciones?.cancel();
@@ -77,12 +80,14 @@ class _MenuScreenState extends State<MenuScreen> {
     super.dispose();
   }
 
+  // Reconstruye el menú cuando cambia el pedido compartido.
   void actualizarPantalla() {
     if (mounted) {
       setState(() {});
     }
   }
 
+  // Descarga mesas y secciones y actualiza la pantalla con el resultado.
   Future<void> cargarMesas() async {
     if (!mounted) return;
 
@@ -129,6 +134,7 @@ class _MenuScreenState extends State<MenuScreen> {
     }
   }
 
+  // Devuelve todas las mesas o solo las de la sección seleccionada.
   List<Map<String, dynamic>> get mesasFiltradas {
     if (filtroSeleccionado == 'Todas') {
       return mesasServidor;
@@ -141,6 +147,7 @@ class _MenuScreenState extends State<MenuScreen> {
     }).toList();
   }
 
+  // Suma el monto pendiente del servidor y los productos locales no enviados.
   int totalMesa(Map<String, dynamic> mesa) {
     final numero = int.parse(mesa['numero_mesa'].toString());
     final idMesa = int.parse(mesa['id_mesa'].toString());
@@ -162,6 +169,7 @@ class _MenuScreenState extends State<MenuScreen> {
     return montoServidor + totalLocal;
   }
 
+  // Formatea un importe entero para mostrarlo en la tarjeta de mesa.
   String formatoPrecio(int precio) {
     final numero = precio.toString();
     final resultado = StringBuffer();
@@ -178,15 +186,18 @@ class _MenuScreenState extends State<MenuScreen> {
     return '\$$resultado,00';
   }
 
+  // Abre el diálogo de notificaciones del mozo.
   void abrirNotificaciones() {
     mostrarNotificacionesMozo(context);
   }
 
+  // Añade un aviso al gestor local y actualiza el menú.
   void agregarNotificacionLocal(String mensaje) {
     NotificacionesMozo.instancia.agregarTodas([mensaje]);
     setState(() {});
   }
 
+  // Consulta pedidos de cocina y crea avisos nuevos cuando pasan a listos.
   Future<void> revisarPedidosListos() async {
     if (!mounted || consultandoPedidos) return;
 
@@ -244,6 +255,7 @@ class _MenuScreenState extends State<MenuScreen> {
     }
   }
 
+  // Muestra el panel lateral con el perfil y las opciones de usuario.
   void abrirPanelUsuario(BuildContext context) {
     showGeneralDialog(
       context: context,
@@ -373,6 +385,7 @@ class _MenuScreenState extends State<MenuScreen> {
     );
   }
 
+  // Asocia los estados conocidos del pedido con el color de su indicador.
   Color? colorEstadoPedido(Map<String, dynamic> mesa) {
     final estado = (mesa['estado'] ?? '').toString().trim().toLowerCase();
 
@@ -395,6 +408,7 @@ class _MenuScreenState extends State<MenuScreen> {
 
   
 
+  // Construye la tarjeta de una mesa y abre su detalle al seleccionarla.
   Widget tarjetaMesa(Map<String, dynamic> mesa) {
     final numero = int.parse(mesa['numero_mesa'].toString());
     final seccion = (mesa['seccion'] ?? 'Sin sección').toString();
@@ -511,6 +525,7 @@ class _MenuScreenState extends State<MenuScreen> {
     );
   }
 
+  // Construye un filtro de sección y actualiza la selección al tocarlo.
   Widget botonFiltro(String nombre) {
     final seleccionado = filtroSeleccionado == nombre;
 
@@ -539,6 +554,7 @@ class _MenuScreenState extends State<MenuScreen> {
     );
   }
 
+  // Construye el menú, sus filtros y la grilla de mesas.
   @override
   Widget build(BuildContext context) {
     final mesas = mesasFiltradas;
