@@ -6,13 +6,16 @@ import 'package:http/http.dart' as http;
 //esto señala la base de datos de laravel, si se cambia la ip o el puerto, se debe cambiar aqui tambien
 const String servidorLaravel = 'http://69.6.207.221';
 
+// INICIO DE LA APLICACIÓN: monta el widget raíz de Flutter.
 void main() {
   runApp(const ProyecMozo());
 }
 
+// CONFIGURACIÓN Y NAVEGACIÓN INICIAL: establece el tema y abre el login.
 class ProyecMozo extends StatelessWidget {
   const ProyecMozo({super.key});
 
+  // INTERFAZ: construye el contenedor general y define la pantalla inicial.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -31,6 +34,7 @@ class ProyecMozo extends StatelessWidget {
   }
 }
 
+// MODELO DE DATOS: representa un producto que pertenece a un pedido de cocina.
 class Producto {
   final int cantidad;
   final String nombre;
@@ -47,6 +51,7 @@ class Producto {
   });
 }
 
+// MODELO DE DATOS Y ESTADO: agrupa los productos y el estado de preparación.
 class Pedido {
   final int numero;
   final String mesa;
@@ -69,11 +74,13 @@ class Pedido {
 class PedidosCocinaScreen extends StatefulWidget {
   const PedidosCocinaScreen({super.key});
 
+  // Crea el estado que contiene la lógica y la interfaz de la pantalla de cocina.
   @override
   State<PedidosCocinaScreen> createState() =>
       _PedidosCocinaScreenState();
 }
 
+// LÓGICA Y ESTADO DE LA PANTALLA: carga pedidos, transforma respuestas y cambia estados.
 class _PedidosCocinaScreenState extends State<PedidosCocinaScreen> {
   static const String apiBaseUrl = servidorLaravel;
 
@@ -89,12 +96,15 @@ class _PedidosCocinaScreenState extends State<PedidosCocinaScreen> {
   bool cargando = false;
   String? errorCarga;
 
+  // LÓGICA: inicia la carga de pedidos al abrir la pantalla.
   @override
   void initState() {
     super.initState();
     cargarPedidos();
   }
 
+  // LÓGICA: consulta Laravel, convierte la respuesta en modelos Pedido
+  // y actualiza el estado de la pantalla.
   Future<void> cargarPedidos() async {
     if (cargando) return;
 
@@ -272,6 +282,8 @@ if (idEstado == '3' || estadoPedido == 'listo') continue;
     }
   }
 
+  // LÓGICA: normaliza el estado recibido para saber si el pedido
+  // está preparándose.
   bool _estaPreparando(dynamic estado) {
     final String valor =
         (estado ?? '').toString().toLowerCase().trim();
@@ -281,6 +293,7 @@ if (idEstado == '3' || estadoPedido == 'listo') continue;
         valor == 'en_preparacion';
   }
 
+  // LÓGICA DE PRESENTACIÓN: convierte una hora o fecha recibida a HH:mm.
   String _formatearHora(dynamic valor) {
     final String texto = valor.toString().trim();
 
@@ -306,6 +319,7 @@ if (idEstado == '3' || estadoPedido == 'listo') continue;
     return texto;
   }
 
+ // LÓGICA: envía el nuevo estado a Laravel y actualiza las listas locales.
  Future<void> actualizarEstadoPedido(
   Pedido pedido,
   int nuevoEstado,
@@ -380,14 +394,17 @@ if (idEstado == '3' || estadoPedido == 'listo') continue;
   }
 }
 
+// LÓGICA: solicita cambiar el estado del pedido a "preparando".
 void comenzarPreparacion(Pedido pedido) {
   actualizarEstadoPedido(pedido, 2);
 }
 
+// LÓGICA: solicita cambiar el estado del pedido a "listo".
 void pedidoListo(Pedido pedido) {
   actualizarEstadoPedido(pedido, 3);
 }
 
+  // INTERFAZ: abre un diálogo con los pedidos que ya se marcaron como listos.
   void mostrarPedidosAnteriores() {
     showDialog<void>(
       context: context,
@@ -480,6 +497,8 @@ void pedidoListo(Pedido pedido) {
     );
   }
 
+  // INTERFAZ: compone la barra, los estados de carga y la lista o grilla
+  // de pedidos.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -635,6 +654,8 @@ void pedidoListo(Pedido pedido) {
     );
   }
 
+  // INTERFAZ: muestra carga, error o el mensaje de que no hay pedidos
+  // pendientes.
   Widget _pantallaVacia() {
     if (cargando) {
       return const Center(
@@ -719,6 +740,8 @@ class _TarjetaPedido extends StatelessWidget {
   static const Color naranja = Color(0xFFE58A24);
   static const Color verde = Color(0xFF26834A);
 
+  // INTERFAZ: presenta un pedido y distribuye sus productos según
+  // el tamaño de pantalla.
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -786,6 +809,7 @@ class _TarjetaPedido extends StatelessWidget {
     );
   }
 
+  // INTERFAZ: muestra el número, la mesa, la hora y el estado del pedido.
   Widget _encabezado() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
@@ -875,6 +899,7 @@ class _TarjetaPedido extends StatelessWidget {
     );
   }
 
+  // INTERFAZ: muestra la acción correspondiente al estado actual del pedido.
   Widget _botones() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
@@ -935,6 +960,7 @@ class _ProductoPedido extends StatelessWidget {
   static const Color azul = Color(0xFF0870A5);
   static const Color verde = Color(0xFF26834A);
 
+  // INTERFAZ: presenta cantidad, nombre, ingredientes, observaciones e imagen.
   @override
   Widget build(BuildContext context) {
     final double anchoImagen = celular ? 94 : 118;
@@ -1071,6 +1097,8 @@ class _ImagenProducto extends StatelessWidget {
 
   static const Color fondoImagen = Color(0xFFE8E8E8);
 
+  // LÓGICA: normaliza la ruta y prepara las direcciones alternativas
+  // de imagen.
   List<String> _posiblesUrls() {
   final String ruta = imagen.trim();
 
@@ -1100,6 +1128,7 @@ class _ImagenProducto extends StatelessWidget {
   ];
 }
 
+  // INTERFAZ: carga la imagen o muestra un marcador si no hay una ruta válida.
   @override
   Widget build(BuildContext context) {
     final List<String> urls = _posiblesUrls();
@@ -1111,6 +1140,7 @@ class _ImagenProducto extends StatelessWidget {
     return _ImagenConAlternativas(urls: urls);
   }
 
+  // INTERFAZ: muestra el marcador visual cuando el producto no tiene imagen.
   Widget _imagenVacia() {
     return Container(
       color: fondoImagen,
@@ -1129,6 +1159,7 @@ class _ImagenConAlternativas extends StatefulWidget {
 
   const _ImagenConAlternativas({required this.urls});
 
+  // Crea el estado que intenta las URL de imagen disponibles.
   @override
   State<_ImagenConAlternativas> createState() =>
       _ImagenConAlternativasState();
@@ -1138,6 +1169,8 @@ class _ImagenConAlternativasState
     extends State<_ImagenConAlternativas> {
   int indice = 0;
 
+  // INTERFAZ Y ESTADO: carga la URL actual y prueba la siguiente
+  // si falla.
   @override
   Widget build(BuildContext context) {
     if (indice >= widget.urls.length) {

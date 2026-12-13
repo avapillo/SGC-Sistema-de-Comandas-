@@ -7,16 +7,19 @@ class LoginScreen extends StatefulWidget {
   final String apiBaseUrl;
   final WidgetBuilder destino;
 
+  // Recibe la URL del backend y la pantalla que se abre tras autenticar.
   const LoginScreen({
     super.key,
     required this.apiBaseUrl,
     required this.destino,
   });
 
+  // Crea el estado que contiene la lógica y los datos del formulario.
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
+// ==================== LÓGICA DEL LOGIN ====================
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
@@ -28,6 +31,7 @@ class _LoginScreenState extends State<LoginScreen> {
   static const Color azul = Color.fromARGB(255, 22, 58, 82);
   static const Color crema = Color(0xFFF8F6F0);
 
+  // Libera los controladores de texto al retirar la pantalla.
   @override
   void dispose() {
     emailController.dispose();
@@ -35,9 +39,12 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  // Valida las credenciales, consulta Laravel y navega si el acceso es válido.
   Future<void> iniciarSesion() async {
+    // trim() y isEmpty comprueban que ambos campos tengan contenido.
     if (emailController.text.trim().isEmpty ||
         passwordController.text.isEmpty) {
+      // ScaffoldMessenger y SnackBar muestran el error dentro de la interfaz.
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Completá el email y la contraseña'),
@@ -46,12 +53,15 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
+    // setState actualiza cargando para deshabilitar el botón y mostrar progreso.
     setState(() {
       cargando = true;
     });
 
     try {
+      // http.post envía las credenciales al endpoint de autenticación.
       final respuesta = await http.post(
+        // Uri.parse construye la dirección; jsonEncode serializa el cuerpo JSON.
         Uri.parse('${widget.apiBaseUrl}/api/login-app'),
         headers: {
           'Content-Type': 'application/json',
@@ -63,8 +73,10 @@ class _LoginScreenState extends State<LoginScreen> {
         }),
       );
 
+      // jsonDecode convierte la respuesta JSON a objetos Dart.
       final datos = jsonDecode(respuesta.body);
 
+      // mounted evita usar el contexto si la pantalla ya fue cerrada.
       if (!mounted) return;
 
       if (respuesta.statusCode == 200 && datos['exito'] == true) {
@@ -91,6 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
         // }
         // -------------------------------------------------
 
+        // Navigator reemplaza el login con la pantalla destino recibida.
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
@@ -98,6 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         );
       } else {
+        // Si el servidor rechaza el acceso, muestra el mensaje de la respuesta.
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -109,6 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (e) {
       if (!mounted) return;
 
+      // Informa fallas de conexión o errores durante la solicitud.
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -118,6 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     } finally {
       if (mounted) {
+        // Restablece el estado de carga tanto si hubo éxito como si hubo error.
         setState(() {
           cargando = false;
         });
@@ -125,6 +141,8 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  // ==================== INICIO DE LA INTERFAZ ====================
+  // build organiza el logo, formulario, campos y botón de ingreso.
   @override
   Widget build(BuildContext context) {
     final anchoPantalla = MediaQuery.of(context).size.width;
@@ -217,6 +235,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         const SizedBox(height: 6),
 
+                        // campo() construye el control visual para el email.
                         campo(
                           controller: emailController,
                           hint: 'ej: cocina@email.com',
@@ -237,12 +256,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         const SizedBox(height: 6),
 
+                        // campo() configura la contraseña como texto oculto.
                         campo(
                           controller: passwordController,
                           hint: '',
                           ocultar: ocultarPassword,
                           sufijo: IconButton(
                             onPressed: () {
+                              // setState alterna la visibilidad y actualiza el icono.
                               setState(() {
                                 ocultarPassword = !ocultarPassword;
                               });
@@ -264,6 +285,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           height: 41,
                           width: double.infinity,
                           child: ElevatedButton(
+                            // El botón llama a iniciarSesion cuando no está cargando.
                             onPressed: cargando ? null : iniciarSesion,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: azul,
@@ -315,6 +337,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  // Construye un TextField reutilizable con estilo, icono y ocultación opcional.
   Widget campo({
     required TextEditingController controller,
     required String hint,
